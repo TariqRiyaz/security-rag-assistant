@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<rect width="1200" height="780" fill="#ffffff"/>
+<text x="600.0" y="42" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">Security RAG Assistant — Architecture</text>
+<text x="600.0" y="68" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#475569" text-anchor="middle">A RAG assistant for incident response that cites its sources and maps answers to ISO 27001 controls</text>
+<text x="40" y="110" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#64748b" text-anchor="start">BUILT ONCE</text>
+<rect x="40" y="122" width="250" height="180" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<circle cx="64" cy="146" r="15" fill="#64748b"/>
+<text x="64" y="151" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+<text x="165.0" y="154" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">Knowledge base</text>
+<text x="165.0" y="175" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">knowledge_base/ · 4 files</text>
+<text x="62" y="208" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• NIST incident response</text>
+<text x="62" y="231" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• MITRE ATT&amp;CK techniques</text>
+<text x="62" y="254" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• SOC playbooks</text>
+<text x="62" y="277" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• ISO 27001 control map</text>
+<rect x="340" y="122" width="250" height="180" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<circle cx="364" cy="146" r="15" fill="#16a34a"/>
+<text x="364" y="151" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+<text x="465.0" y="154" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#14532d" text-anchor="middle">Chunking</text>
+<text x="465.0" y="175" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#16a34a" text-anchor="middle">secrag/chunker.py</text>
+<text x="362" y="208" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Split at each heading</text>
+<text x="362" y="231" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• One topic per chunk</text>
+<text x="362" y="254" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Labels: file, section,</text>
+<text x="362" y="277" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• framework, ID</text>
+<rect x="640" y="122" width="520" height="180" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="664" cy="146" r="15" fill="#2563eb"/>
+<text x="664" y="151" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+<text x="900.0" y="154" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Search index</text>
+<text x="900.0" y="175" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#2563eb" text-anchor="middle">secrag/index.py</text>
+<rect x="665" y="180" width="230" height="105" rx="10" fill="#fff" stroke="#93c5fd" stroke-width="2"/>
+<text x="780" y="205" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Keyword index (BM25)</text>
+<text x="780" y="228" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">exact words and codes</text>
+<text x="780" y="247" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">rare words count more</text>
+<text x="780" y="266" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">e.g. 4624, T1110, 5.26</text>
+<rect x="910" y="180" width="230" height="105" rx="10" fill="#fff" stroke="#93c5fd" stroke-width="2"/>
+<text x="1025" y="205" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Vectors (meaning)</text>
+<text x="1025" y="228" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">TF-IDF (default, no install)</text>
+<text x="1025" y="247" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">or Ollama nomic-embed-text</text>
+<text x="1025" y="266" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">cached in .cache/</text>
+<path d="M290,212 L336,212" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M590,212 L636,212" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="40" y="345" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#64748b" text-anchor="start">EVERY QUESTION</text>
+<rect x="40" y="357" width="170" height="190" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="125" y="385" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">Question</text>
+<text x="125" y="415" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">"Attacker logged in</text>
+<text x="125" y="436" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">after a brute force.</text>
+<text x="125" y="457" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">What do we do, and</text>
+<text x="125" y="478" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">which ISO controls</text>
+<text x="125" y="499" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">apply?"</text>
+<rect x="250" y="357" width="260" height="190" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="274" cy="381" r="15" fill="#2563eb"/>
+<text x="274" y="386" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+<text x="380.0" y="389" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Hybrid search</text>
+<text x="380.0" y="410" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#2563eb" text-anchor="middle">secrag/retrieve.py</text>
+<text x="272" y="443" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Keyword top 10</text>
+<text x="272" y="466" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Vector top 10</text>
+<text x="272" y="489" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Merge ranks (RRF)</text>
+<text x="272" y="512" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Keep the top 4 chunks</text>
+<rect x="550" y="357" width="280" height="190" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="574" cy="381" r="15" fill="#7c3aed"/>
+<text x="574" y="386" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+<text x="690.0" y="389" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#4c1d95" text-anchor="middle">Answer</text>
+<text x="690.0" y="410" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#7c3aed" text-anchor="middle">secrag/generate.py</text>
+<text x="572" y="443" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Uses ONLY the 4 chunks</text>
+<text x="572" y="466" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Cites each fact as [1], [2]</text>
+<text x="572" y="489" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Extractive (default) or</text>
+<text x="572" y="512" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Ollama llama3.1:8b</text>
+<rect x="870" y="357" width="290" height="190" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<circle cx="894" cy="381" r="15" fill="#d97706"/>
+<text x="894" y="386" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">6</text>
+<text x="1015.0" y="389" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#78350f" text-anchor="middle">  Checks + controls</text>
+<text x="1015.0" y="410" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#d97706" text-anchor="middle">secrag/answer.py</text>
+<text x="892" y="443" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Weak match? Refuse</text>
+<text x="892" y="466" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• Every [n] must exist</text>
+<text x="892" y="489" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• 2nd search: ISO only</text>
+<text x="892" y="512" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1f2937" text-anchor="start">• = related controls</text>
+<path d="M210,452 L246,452" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M510,452 L546,452" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M830,452 L866,452" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M780,302 L780,330 L380,330 L380,353" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="526.2" y="316" width="107.60000000000001" height="22" rx="6" fill="#fff" stroke="#e2e8f0"/>
+<text x="580" y="332" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">searched with</text>
+<rect x="270" y="585" width="890" height="80" rx="14" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+<text x="715" y="613" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#164e63" text-anchor="middle">Answer with citations  +  Related ISO 27001 controls  +  Sources</text>
+<text x="715" y="640" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle">"Disable the account, reset its password and revoke sessions [1]."   ·   5.26 Response to incidents [5]   ·   5.16 Identity management [4]</text>
+<path d="M1015,547 L1015,581" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="40" y="695" width="1120" height="70" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="64" y="722" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start">Evals + CI</text>
+<text x="64" y="746" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="start">32 labelled questions (5 deliberately unanswerable) · recall@4 · MRR · refusal accuracy · citation validity · fact coverage · keyword vs vector vs hybrid</text>
+</svg>
