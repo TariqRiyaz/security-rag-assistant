@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Security RAG Assistant"
+message: "If you use this project, please cite it as follows."
+type: software
+authors:
+  - family-names: Riyaz
+    given-names: Tariq
+repository-code: "https://github.com/TariqRiyaz/security-rag-assistant"
+abstract: "An explainable retrieval-augmented generation assistant for incident response and ISO/IEC 27001:2022 control mapping."
+keywords:
+  - retrieval-augmented generation
+  - cybersecurity
+  - incident response
+  - SOC
+  - MITRE ATT&CK
+  - ISO 27001
+  - information retrieval
+  - Python
+license: MIT
