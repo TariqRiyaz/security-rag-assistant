@@ -1,28 +1,68 @@
 # Security RAG Assistant
 
-[![CI](https://github.com/TariqRiyaz/security-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/TariqRiyaz/security-rag-assistant/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+*Incident response and ISO 27001, with cited answers.*
 
-An explainable **retrieval-augmented generation (RAG)** security assistant for incident response and ISO/IEC 27001:2022 control mapping. It searches a versioned security knowledge base, answers only from retrieved evidence, cites the source chunks used, and refuses questions that are outside its sources.
+An AI assistant that answers incident-response questions **only from a curated knowledge base**, cites the source of every answer, and lists the related **ISO/IEC 27001:2022 controls**. If the answer isn't in its sources, it says so instead of guessing.
+
+**No API key needed.** It runs out of the box, or with real AI models on your own machine through [Ollama](https://ollama.com).
 
 ![Security RAG Assistant architecture](docs/images/architecture.png)
 
-## Project highlights
+## Impact
 
-- **Hybrid information retrieval:** BM25 keyword search for exact identifiers such as Windows Event IDs, MITRE ATT&CK technique IDs, and ISO control numbers, combined with TF-IDF vector similarity through reciprocal rank fusion.
-- **Grounded answer generation:** extractive answers by default, with optional local Ollama models; no hosted API key is required.
-- **Security guardrails:** similarity and word-coverage refusal thresholds, source-constrained answers, citation validation, and separate ISO 27001 control mapping.
-- **Security domain coverage:** NIST incident response, MITRE ATT&CK techniques, SOC playbooks, Windows security event IDs, and ISO/IEC 27001:2022 Annex A controls.
-- **Evaluation and quality engineering:** 18 automated unit tests, 32 labelled evaluation questions, retrieval recall/MRR metrics, refusal accuracy, citation validity, fact coverage, and GitHub Actions CI.
+- **Answered incident-response questions from trusted sources only**, as measured by **the correct source ranked in the top 4 results for 25 of 27 answerable test questions (93%)**. I did this by splitting 4 curated documents into 48 labelled chunks and combining keyword search with semantic (meaning-based) search.
+- **Stopped the assistant from guessing**, as measured by **32 of 32 correct answer-or-decline decisions**: all 5 out-of-scope questions were declined with "not in my sources", and none of the 27 answerable questions were wrongly refused. I did this by adding a relevance check before answering and validating every citation afterwards.
+- **Connected incident response to compliance**, as measured by **answers automatically mapped to related controls from a 22-control ISO/IEC 27001:2022 map**. I did this by running a second search restricted to the control map.
+- **Made search decisions based on evidence**, as measured by **keyword, semantic and hybrid search compared on the same 32 questions on every run**, backed by **18 unit tests in CI**. I did this by building an evaluation runner that tests retrieval separately from answers.
 
-## Resume-ready summary
+*The numbers above come from the default, no-install mode, which uses word-based search.*
 
-Built a Python RAG assistant for SOC incident response that combines BM25 and TF-IDF retrieval with reciprocal rank fusion, generates source-cited answers, maps findings to ISO/IEC 27001:2022 controls, and refuses unsupported questions. Added automated unit tests, labelled retrieval evaluations, citation validation, refusal guardrails, and GitHub Actions CI.
+## The problem I set out to solve
+
+In security and compliance, an answer is only useful if you can show where it came from. A general AI chatbot:
+- doesn't know your team's playbooks
+- can invent control numbers
+- can't cite sources
+
+I wanted an assistant that behaves like a careful analyst with the team binder: it looks things up first, answers only from what it found, and says "I don't know" when it should.
+
+## How I designed it
+
+1. **I chose RAG instead of training a model.** Retrieval-augmented generation looks up documents first and answers from them. Training a model on the documents would be slower and more expensive, couldn't cite sources, and would go stale. With RAG, updating the knowledge is just editing a file.
+2. **I built my own knowledge base and respected copyright.**
+   - NIST SP 800-61 incident-response guidance, summarised
+   - MITRE ATT&CK techniques, with attribution
+   - my own SOC playbooks
+   - an ISO/IEC 27001:2022 control map
+
+   The standard itself is copyrighted, so the control map uses only control numbers and titles, plus my own one-line summaries.
+3. **I split documents at their headings and labelled every chunk.** Each chunk covers one topic and records its file, section and framework. The labels are what make precise citations possible, and they also allow a search filtered to ISO controls only.
+4. **I used two kinds of search, because security text needs both.**
+   - **Keyword search** finds exact terms like `4624`, `T1110` or `5.26`.
+   - **Semantic search** finds text with similar meaning even when the words differ.
+
+   The results are combined, and the best 4 chunks are kept.
+5. **I made it refuse rather than guess.** If nothing relevant is found, it replies *"That's not in my sources"* before writing anything. After writing, every citation is checked against the sources actually found.
+6. **I measured retrieval separately from answers.** I wrote 32 test questions with the correct source noted for each, including 5 deliberate trick questions. The two misses were both reworded questions, such as "took over an account by guessing its password", which never says "brute force". That result is exactly why the project has a semantic mode.
+7. **I kept it free to run.** The default mode needs no install, so CI can test it. Ollama mode uses a real embedding model and a local LLM for meaning-based search and written answers.
+
+**Trade-offs I accepted:**
+- The knowledge base is small and simplified.
+- The refusal limits were tuned on the same 32 questions used for testing.
+- Prompt injection hidden inside documents isn't tested yet.
+
+## My contribution
+
+This is a solo project. I:
+- wrote and curated the knowledge base: incident-response summary, ATT&CK techniques, playbooks and the ISO 27001 control map
+- designed and built the pipeline: chunking, keyword search, semantic search, merging the results, answer generation, the refusal check, the citation check and control mapping (`secrag/`)
+- added the Ollama integration for embeddings and answers, with caching
+- wrote the 32-question test set, the evaluation runner, 18 unit tests and the GitHub Actions workflow
+- wrote the documentation and drew the architecture diagram
 
 ## Example
 
-```text
+```
 $ python -m secrag "An attacker logged in successfully after a brute force attack on a service account. What should we do, and which ISO 27001 controls apply?"
 
 If an attacker logged in successfully after a brute force, treat the account as compromised. [1]
@@ -31,15 +71,9 @@ Disable the account, reset its password and revoke any active sessions. [1] Bloc
 Related ISO 27001 controls:
   - 5.16 Identity management [4]
   - 5.26 Response to information security incidents [5]
-  - 8.2 Privileged access rights [6]
-
-Sources:
-  [1] playbooks.md - Brute force: successful logon
 ```
 
-When the knowledge base does not contain an answer, the assistant refuses instead of guessing:
-
-```text
+```
 $ python -m secrag "What is our annual cybersecurity budget?"
 
 That's not in my sources.
@@ -47,100 +81,46 @@ That's not in my sources.
 
 ## Quick start
 
-Requires Python 3.10 or newer.
+Requires Python 3.10+.
 
 ```bash
 git clone https://github.com/TariqRiyaz/security-rag-assistant.git
 cd security-rag-assistant
-python -m venv .venv
+pip install -r requirements.txt
 
-# macOS/Linux
-source .venv/bin/activate
-
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
 python -m secrag "How do I handle a phishing email reported by a user?"
-```
-
-Show the retrieved chunks and ranking details with `--show-chunks`:
-
-```bash
-python -m secrag "How can we stop malware from talking to its controller?" --show-chunks
-```
-
-### Optional local AI models with Ollama
-
-The default TF-IDF embedder and extractive generator run locally without an API key. For semantic embeddings and generative answers, install [Ollama](https://ollama.com) and pull the models:
-
-```bash
-ollama pull nomic-embed-text
-ollama pull llama3.1:8b
-python -m secrag "How can we stop malware from talking to its controller?" --embedder ollama --llm ollama
-```
-
-## Testing and evaluation
-
-Run the unit tests:
-
-```bash
+python -m evals.run_evals
 python -m pytest -q
 ```
 
-Run the retrieval and answer evaluation suite:
+With real local models (still no API key):
 
 ```bash
-python -m evals.run_evals
+ollama pull nomic-embed-text && ollama pull llama3.1:8b
+python -m secrag "How can we stop malware from talking to its controller?" --embedder ollama --llm ollama
 ```
 
-The evaluation suite compares keyword, vector, and hybrid retrieval using recall@k and mean reciprocal rank (MRR). It also checks refusal accuracy, citation validity, and required-fact coverage. GitHub Actions runs the tests and enforces hybrid retrieval/refusal thresholds on every push and pull request.
+## Project layout
 
-## How it works
-
-1. **Knowledge base:** four Markdown sources are loaded from `knowledge_base/`.
-2. **Chunking:** each source is split at headings into labelled, single-topic chunks.
-3. **Indexing:** chunks are added to a BM25 keyword index and a TF-IDF vector index; optional Ollama embeddings are cached locally.
-4. **Hybrid retrieval:** keyword and vector rankings are merged using reciprocal rank fusion, and the top four chunks are retained.
-5. **Refusal check:** similarity and important-word coverage thresholds prevent unsupported answers.
-6. **Answer generation:** the extractive generator uses only retrieved chunks and attaches numbered citations; Ollama is optional.
-7. **Validation:** citations are checked against retrieved sources, then a filtered ISO-only search maps related controls.
-
-## Project structure
-
-| Path | Purpose |
+| Path | What it does |
 |---|---|
-| `secrag/chunker.py` | Splits source documents into labelled chunks |
-| `secrag/bm25.py` | BM25 keyword retrieval |
-| `secrag/embed.py` | TF-IDF and optional Ollama embeddings |
-| `secrag/index.py` | Knowledge-base indexing |
-| `secrag/retrieve.py` | Keyword, vector, and hybrid retrieval |
-| `secrag/generate.py` | Extractive and optional Ollama answer generation |
-| `secrag/answer.py` | Refusal, citation, and ISO control checks |
-| `knowledge_base/` | NIST, MITRE ATT&CK, SOC, and ISO reference material |
-| `evals/` | Labelled evaluation questions and regression runner |
-| `tests/` | Automated unit tests |
-| `.github/workflows/ci.yml` | GitHub Actions test and evaluation workflow |
-| `docs/HOW_IT_WORKS.md` | Plain-English technical walkthrough |
+| `knowledge_base/` | The documents the assistant is allowed to use |
+| `secrag/chunker.py` | Splits documents into labelled chunks |
+| `secrag/bm25.py`, `secrag/embed.py` | Keyword search and semantic search |
+| `secrag/retrieve.py` | Combines both searches |
+| `secrag/answer.py` | Refusal check, citation check and ISO control mapping |
+| `evals/` | The 32 test questions and the evaluation runner |
+| `docs/HOW_IT_WORKS.md` | Plain-English explanation of every part |
 
-## Security and responsible use
+## Sources
 
-This is an educational and reference implementation, not a replacement for an organisation's incident-response plan, legal advice, security monitoring, or certified ISO/IEC 27001 audit guidance. Validate recommendations against your environment and approved procedures before taking action. Do not place confidential incident data into the repository or into an external model.
+- **NIST SP 800-61:** a summary of a public-domain US government publication.
+- **MITRE ATT&CK:** © The MITRE Corporation, used with attribution ([attack.mitre.org](https://attack.mitre.org)).
+- **ISO/IEC 27001:2022:** control numbers and titles with my own summaries. No text from the standard is reproduced.
 
-See [SECURITY.md](SECURITY.md) for vulnerability reporting and [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines.
+## Next steps
 
-## Sources and attribution
-
-- **NIST SP 800-61:** plain-English summary of a public-domain US government publication.
-- **MITRE ATT&CK:** summaries of selected techniques. © The MITRE Corporation, used with attribution ([attack.mitre.org](https://attack.mitre.org)).
-- **ISO/IEC 27001:2022:** control numbers and original one-line summaries. No text from the standard is reproduced; consult the official standard for its requirements.
-- **SOC playbooks:** original project content.
-
-## License
-
-The source code and original project content are available under the [MIT License](LICENSE). Third-party references remain subject to their respective terms and attributions.
-
-## Related project
-
-[SOC Triage Agent](https://github.com/TariqRiyaz/soc-triage-agent) is a related security automation project. A future integration could connect alert verdicts to playbook steps and ISO 27001 controls.
+- Report results with real embeddings, and grow the test set with a separate tuning set
+- Store the search index in a vector database
+- Test prompt injection hidden inside documents
+- Connect it to my [SOC Triage Agent](https://github.com/TariqRiyaz/soc-triage-agent) as a knowledge-base tool
